@@ -519,12 +519,19 @@
         const STORAGE_PIN_KEY = "crokbox_pin_verified";
         const STORAGE_CART_KEY = "crokbox_cart_local";
 
-        window.verifyPin = async function() {
-            const pin = document.getElementById('pinInput').value;
-            const docRef = doc(db, "config", "access");
-            const docSnap = await getDoc(docRef);
-            
-            const serverPin = docSnap.exists() && docSnap.data().pin ? docSnap.data().pin : "1234";
+                window.verifyPin = async function() {
+            const pin = document.getElementById('pinInput').value.trim();
+            let serverPin = "1234";
+
+            try {
+                const docRef = doc(db, "config", "access");
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists() && docSnap.data().pin) {
+                    serverPin = String(docSnap.data().pin);
+                }
+            } catch (e) {
+                console.warn("Usando PIN padrão (Firestore indisponível):", e);
+            }
 
             if (pin === serverPin) {
                 localStorage.setItem(STORAGE_PIN_KEY, "true");
@@ -534,6 +541,7 @@
                 alert("PIN incorreto. Tente novamente.");
             }
         };
+
 
         window.updatePin = async function() {
             const newPin = document.getElementById('newPin').value;

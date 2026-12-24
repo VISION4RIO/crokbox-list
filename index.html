@@ -23,6 +23,7 @@
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -55,16 +56,8 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.05);
         }
 
-        .pin-box h2 {
-            margin-bottom: 8px;
-            color: var(--text-main);
-        }
-
-        .pin-box p {
-            color: var(--text-muted);
-            margin-bottom: 24px;
-            font-size: 0.9rem;
-        }
+        .pin-box h2 { margin-bottom: 8px; color: var(--text-main); }
+        .pin-box p { color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem; }
 
         .pin-input {
             width: 100%;
@@ -79,9 +72,7 @@
             margin-bottom: 16px;
         }
 
-        .pin-input:focus {
-            border-color: var(--primary);
-        }
+        .pin-input:focus { border-color: var(--primary); }
 
         /* Header */
         header {
@@ -94,48 +85,59 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
         }
+
+        header h1 { font-size: 1.25rem; }
 
         .status-badge {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #ECFDF5;
-            color: #065F46;
-            font-size: 0.75rem;
-            padding: 4px 10px;
+            background: #FEF3C7;
+            color: #92400E;
+            font-size: 0.72rem;
+            padding: 5px 10px;
             border-radius: 20px;
             font-weight: 600;
+            white-space: nowrap;
         }
+
+        .status-badge.online { background: #ECFDF5; color: #065F46; }
+        .status-badge.error { background: #FEF2F2; color: #991B1B; }
 
         .status-badge .dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: var(--success);
+            background: var(--warning);
         }
+
+        .status-badge.online .dot { background: var(--success); }
+        .status-badge.error .dot { background: var(--danger); }
 
         /* Tabs */
         .tabs {
             display: flex;
-            gap: 10px;
-            padding: 16px 16px 0 16px;
+            gap: 8px;
+            padding: 14px 16px 0 16px;
         }
 
         .tab-btn {
             flex: 1;
-            padding: 12px;
+            padding: 12px 8px;
             border: none;
             background: #E2E8F0;
             color: var(--text-muted);
             border-radius: 12px;
             font-weight: 600;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .tab-btn.active {
@@ -145,19 +147,20 @@
         }
 
         .badge-count {
-            background: rgba(0,0,0,0.15);
-            padding: 2px 8px;
+            background: rgba(0,0,0,0.12);
+            padding: 2px 7px;
             border-radius: 10px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
         }
 
         .tab-btn.active .badge-count {
-            background: rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.28);
+            color: white;
         }
 
         /* Tool Bar */
         .tool-bar {
-            padding: 16px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -173,6 +176,8 @@
             outline: none;
         }
 
+        .search-input:focus { border-color: var(--primary); }
+
         .categories {
             display: flex;
             gap: 8px;
@@ -181,9 +186,7 @@
             scrollbar-width: none;
         }
 
-        .categories::-webkit-scrollbar {
-            display: none;
-        }
+        .categories::-webkit-scrollbar { display: none; }
 
         .cat-chip {
             padding: 8px 16px;
@@ -194,6 +197,7 @@
             font-size: 0.85rem;
             white-space: nowrap;
             cursor: pointer;
+            transition: all 0.15s;
         }
 
         .cat-chip.active {
@@ -205,7 +209,7 @@
         /* Grid */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
             gap: 12px;
             padding: 0 16px 24px 16px;
         }
@@ -213,15 +217,18 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 16px;
+            padding: 16px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            border: 1px solid var(--border);
+            border: 1.5px solid var(--border);
             position: relative;
             cursor: pointer;
+            transition: transform 0.1s, border-color 0.15s, background 0.15s;
         }
+
+        .card:active { transform: scale(0.96); }
 
         .card.in-cart {
             border-color: var(--primary);
@@ -232,8 +239,8 @@
             position: absolute;
             top: 10px;
             right: 10px;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             border: 2px solid var(--border);
             display: flex;
@@ -254,27 +261,18 @@
             font-weight: bold;
         }
 
-        .item-img {
-            font-size: 32px;
-            margin-bottom: 8px;
-        }
+        .item-img { font-size: 30px; margin-bottom: 8px; }
+        .item-name { font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
 
-        .item-name {
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        /* Cart View */
+        /* Views */
         .view-content {
             display: none;
             flex-direction: column;
-            gap: 16px;
-            padding: 16px;
+            gap: 14px;
+            padding: 14px 16px;
         }
 
-        .view-content.active {
-            display: flex;
-        }
+        .view-content.active { display: flex; }
 
         .cart-actions {
             display: flex;
@@ -287,6 +285,7 @@
             border-radius: 12px;
             border: none;
             font-weight: 600;
+            font-size: 0.9rem;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -294,6 +293,7 @@
             gap: 8px;
         }
 
+        .btn:active { opacity: 0.85; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-danger { background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA; }
 
@@ -305,33 +305,51 @@
 
         .cart-item {
             background: white;
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 14px;
+            padding: 14px 16px;
             border: 1px solid var(--border);
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.15s, opacity 0.15s;
+        }
+
+        .cart-item:active { background: #F8FAFC; }
+
+        .cart-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .cart-item.done .cart-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .cart-item.done .cart-check::after {
+            content: "✓";
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            flex: 1;
         }
 
         .cart-item.done .cart-item-title {
             text-decoration: line-through;
             color: var(--text-muted);
-        }
-
-        .cart-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .qty-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: #F8FAFC;
-            font-weight: bold;
-            cursor: pointer;
         }
 
         /* Config View */
@@ -340,10 +358,9 @@
             padding: 20px;
             border-radius: 16px;
             border: 1px solid var(--border);
-            margin-bottom: 16px;
         }
 
-        .config-box h3 { margin-bottom: 12px; }
+        .config-box h3 { margin-bottom: 12px; font-size: 1rem; }
 
         .input-group {
             display: flex;
@@ -354,10 +371,11 @@
 
         .input-group input {
             flex: 1;
-            min-width: 100px;
-            padding: 10px;
+            min-width: 110px;
+            padding: 10px 12px;
             border: 1px solid var(--border);
             border-radius: 8px;
+            font-size: 0.9rem;
         }
     </style>
 </head>
@@ -368,7 +386,7 @@
         <div class="pin-box">
             <h2>🔐 Acesso CROKBOX</h2>
             <p>Digite o PIN da equipe para continuar</p>
-            <input type="password" id="pinInput" class="pin-input" maxlength="4" placeholder="••••">
+            <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••">
             <button class="btn btn-primary" style="width:100%;" onclick="verifyPin()">Entrar</button>
         </div>
     </div>
@@ -382,21 +400,21 @@
     </header>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchView('catalog')">
+        <button class="tab-btn active" id="tabCatalog" onclick="switchView('catalog')">
             <span>Catálogo</span>
             <span class="badge-count" id="countCat">56</span>
         </button>
-        <button class="tab-btn" onclick="switchView('cart')">
+        <button class="tab-btn" id="tabCart" onclick="switchView('cart')">
             <span>Carrinho</span>
             <span class="badge-count" id="countCart">0</span>
         </button>
-        <button class="tab-btn" onclick="switchView('config')">
+        <button class="tab-btn" id="tabConfig" onclick="switchView('config')">
             <span>⚙️ Config</span>
         </button>
     </div>
 
     <!-- Catalog View -->
-    <div id="viewCatalog" class="view-content active">
+    <div id="viewCatalog" class="view-content active" style="padding: 0;">
         <div class="tool-bar">
             <input type="text" id="searchInput" class="search-input" placeholder="Buscar item..." oninput="renderCatalog()">
             <div class="categories" id="categoryList">
@@ -420,7 +438,7 @@
         <div class="config-box">
             <h3>Alterar PIN de Acesso</h3>
             <div class="input-group">
-                <input type="text" id="newPin" placeholder="Novo PIN (4 dígitos)">
+                <input type="text" id="newPin" placeholder="Novo PIN (4 dígitos)" maxlength="8">
                 <button class="btn btn-primary" onclick="updatePin()">Salvar PIN</button>
             </div>
         </div>
@@ -439,8 +457,7 @@
     <!-- Firebase SDK Setup -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+        import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDkba_Hn9YHyXxYZoqlZPiZL_UNk0rMpCA",
@@ -514,24 +531,49 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
             { name: "Saco lixo", cat: "Descartáveis", icon: "🗑️" }
         ];
 
-        let items = defaultItems;
+        let items = [...defaultItems];
         let cart = [];
         let activeCategory = 'Todos';
         const STORAGE_PIN_KEY = "crokbox_pin_verified";
         const STORAGE_CART_KEY = "crokbox_cart_local";
 
-                window.verifyPin = async function() {
+        function setSyncStatus(text, state) {
+            const badge = document.getElementById('syncStatus');
+            const label = document.getElementById('syncText');
+            badge.className = 'status-badge ' + (state || '');
+            label.textContent = text;
+        }
+
+        window.verifyPin = async function() {
+            const btn = document.querySelector('#pinScreen .btn');
             const pin = document.getElementById('pinInput').value.trim();
+
+            if (!pin) {
+                alert("Digite o PIN de 4 dígitos.");
+                return;
+            }
+
+            btn.textContent = "Verificando...";
+            btn.disabled = true;
+
             let serverPin = "1234";
 
             try {
-                const docRef = doc(db, "config", "access");
-                const docSnap = await getDoc(docRef);
+                const timeout = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error("timeout")), 3000)
+                );
+                const docSnap = await Promise.race([
+                    getDoc(doc(db, "config", "access")),
+                    timeout
+                ]);
                 if (docSnap.exists() && docSnap.data().pin) {
                     serverPin = String(docSnap.data().pin);
                 }
             } catch (e) {
-                console.warn("Usando PIN padrão (Firestore indisponível):", e);
+                console.warn("Usando PIN padrão:", e);
+            } finally {
+                btn.textContent = "Entrar";
+                btn.disabled = false;
             }
 
             if (pin === serverPin) {
@@ -543,53 +585,80 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
             }
         };
 
-
         window.updatePin = async function() {
-            const newPin = document.getElementById('newPin').value;
+            const newPin = document.getElementById('newPin').value.trim();
             if (newPin.length < 4) {
                 alert("O PIN deve ter pelo menos 4 dígitos.");
                 return;
             }
-            await setDoc(doc(db, "config", "access"), { pin: newPin });
-            alert("PIN alterado com sucesso!");
-            document.getElementById('newPin').value = '';
+            try {
+                await setDoc(doc(db, "config", "access"), { pin: newPin });
+                alert("PIN alterado com sucesso na nuvem!");
+                document.getElementById('newPin').value = '';
+            } catch (e) {
+                alert("Erro ao salvar PIN na nuvem: " + e.message);
+            }
         };
 
         function initApp() {
-            const savedCart = localStorage.getItem(STORAGE_CART_KEY);
-            if (savedCart) cart = JSON.parse(savedCart);
+            // Carrega o backup local imediatamente e já atualiza o número do carrinho
+            try {
+                const savedCart = localStorage.getItem(STORAGE_CART_KEY);
+                if (savedCart) cart = JSON.parse(savedCart);
+            } catch (e) {
+                cart = [];
+            }
 
+            setupCategories();
+            renderCatalog();
+            renderCart();
+            updateBadge();
+
+            // Tempo real do Carrinho na nuvem
             onSnapshot(doc(db, "loja", "carrinho"), (docSnap) => {
-                const data = docSnap.data();
-                if (data && data.items) {
-                    cart = data.items;
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    cart = Array.isArray(data.items) ? data.items : [];
                     localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
-                    document.getElementById('syncText').textContent = "Sincronizado na Nuvem";
                 }
+                setSyncStatus("Sincronizado na Nuvem", "online");
                 renderCatalog();
                 renderCart();
                 updateBadge();
             }, (err) => {
-                console.error(err);
-                document.getElementById('syncText').textContent = "Modo Offline (Local)";
+                console.error("Erro Firestore carrinho:", err);
+                setSyncStatus("Erro na Nuvem (Offline)", "error");
             });
 
+            // Tempo real do Catálogo na nuvem
             onSnapshot(doc(db, "loja", "catalogo"), (docSnap) => {
-                const data = docSnap.data();
-                if (data && data.items) {
-                    items = data.items;
+                if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
+                    items = docSnap.data().items;
+                    setupCategories();
                     renderCatalog();
+                    updateBadge();
                 }
+            }, (err) => {
+                console.error("Erro Firestore catálogo:", err);
             });
-
-            setupCategories();
         }
 
         async function saveCartToCloud() {
+            // Atualiza localmente na hora para ficar fluido
+            localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+            renderCatalog();
+            renderCart();
+            updateBadge();
+
             try {
-                await setDoc(doc(db, "loja", "carrinho"), { items: cart });
+                await setDoc(doc(db, "loja", "carrinho"), {
+                    items: cart,
+                    updatedAt: Date.now()
+                });
+                setSyncStatus("Sincronizado na Nuvem", "online");
             } catch (e) {
-                console.error("Erro ao salvar carrinho:", e);
+                console.error("Erro ao salvar carrinho na nuvem:", e);
+                setSyncStatus("Erro ao salvar na Nuvem", "error");
             }
         }
 
@@ -612,7 +681,7 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
         window.renderCatalog = function() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const container = document.getElementById('itemsContainer');
-            
+
             const filtered = items.filter(item => {
                 const matchesCat = activeCategory === 'Todos' || item.cat === activeCategory;
                 const matchesSearch = item.name.toLowerCase().includes(searchTerm);
@@ -622,7 +691,7 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
             container.innerHTML = filtered.map(item => {
                 const inCart = cart.some(c => c.name === item.name);
                 return `
-                    <div class="card ${inCart ? 'in-cart' : ''}" onclick="toggleItem('${item.name}')">
+                    <div class="card ${inCart ? 'in-cart' : ''}" onclick="toggleItem('${item.name.replace(/'/g, "\\'")}')">
                         <div class="card-checkbox"></div>
                         <span class="item-img">${item.icon}</span>
                         <span class="item-name">${item.name}</span>
@@ -638,8 +707,7 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
             } else {
                 const itemData = items.find(i => i.name === name);
                 cart.push({
-                    name: itemData.name,
-                    qt: 1,
+                    name: itemData ? itemData.name : name,
                     done: false
                 });
             }
@@ -654,59 +722,52 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
             }
         };
 
-        window.changeQty = function(name, delta) {
-            const item = cart.find(i => i.name === name);
-            if (item) {
-                item.qt += delta;
-                if (item.qt <= 0) toggleItem(name);
-                else saveCartToCloud();
-            }
-        };
-
         window.clearDone = function() {
             cart = cart.filter(i => !i.done);
             saveCartToCloud();
         };
 
         window.addItem = async function() {
-            const name = document.getElementById('newItemName').value;
-            const cat = document.getElementById('newItemCat').value;
-            const icon = document.getElementById('newItemIcon').value;
+            const name = document.getElementById('newItemName').value.trim();
+            const cat = document.getElementById('newItemCat').value.trim() || "Despensa";
+            const icon = document.getElementById('newItemIcon').value.trim() || "🛒";
 
             if (!name) return;
 
             items.push({ name, cat, icon });
-            await setDoc(doc(db, "loja", "catalogo"), { items: items });
-            
-            document.getElementById('newItemName').value = '';
-            alert("Item adicionado ao catálogo!");
+            setupCategories();
+            renderCatalog();
+            updateBadge();
+
+            try {
+                await setDoc(doc(db, "loja", "catalogo"), { items: items });
+                document.getElementById('newItemName').value = '';
+                alert("Item adicionado ao catálogo e salvo na nuvem!");
+            } catch (e) {
+                alert("Erro ao salvar item na nuvem: " + e.message);
+            }
         };
 
         window.renderCart = function() {
             const container = document.getElementById('cartContainer');
             if (cart.length === 0) {
-                container.innerHTML = `<p style="text-align:center; padding:32px; color:#64748B;">Nenhum item adicionado.</p>`;
+                container.innerHTML = `<p style="text-align:center; padding:32px; color:#64748B;">Nenhum item no carrinho.</p>`;
                 return;
             }
 
             container.innerHTML = cart.map(item => `
-                <div class="cart-item ${item.done ? 'done' : ''}">
-                    <div style="flex:1; cursor:pointer;" onclick="toggleDone('${item.name}')">
-                        <strong class="cart-item-title">${item.name}</strong>
-                    </div>
-                    <div class="cart-controls">
-                        <button class="qty-btn" onclick="changeQty('${item.name}', -1)">-</button>
-                        <span>${item.qt}</span>
-                        <button class="qty-btn" onclick="changeQty('${item.name}', 1)">+</button>
-                    </div>
+                <div class="cart-item ${item.done ? 'done' : ''}" onclick="toggleDone('${item.name.replace(/'/g, "\\'")}')">
+                    <div class="cart-check"></div>
+                    <strong class="cart-item-title">${item.name}</strong>
                 </div>
             `).join('');
         };
 
         window.exportList = function() {
-            const text = cart.map(i => `[${i.done ? 'X' : ' '}] ${i.qt}x ${i.name}`).join('\n');
+            if (cart.length === 0) return;
+            const text = cart.map(i => `[${i.done ? 'X' : ' '}] ${i.name}`).join('\n');
             navigator.clipboard.writeText(`*Lista de Compras CROKBOX:*\n\n${text}`);
-            alert("Copiado com sucesso!");
+            alert("Lista copiada com sucesso!");
         };
 
         window.updateBadge = function() {
@@ -715,10 +776,17 @@ import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstat
         };
 
         window.switchView = function(view) {
-            ['catalog', 'cart', 'config'].forEach(v => {
-                document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).classList.remove('active');
+            const views = {
+                catalog: { el: 'viewCatalog', tab: 'tabCatalog' },
+                cart: { el: 'viewCart', tab: 'tabCart' },
+                config: { el: 'viewConfig', tab: 'tabConfig' }
+            };
+
+            Object.keys(views).forEach(k => {
+                document.getElementById(views[k].el).classList.toggle('active', k === view);
+                document.getElementById(views[k].tab).classList.toggle('active', k === view);
             });
-            document.getElementById('view' + view.charAt(0).toUpperCase() + view.slice(1)).classList.add('active');
+
             if (view === 'cart') renderCart();
         };
 

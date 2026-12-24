@@ -314,7 +314,19 @@
             flex: none;
         }
 
-        .btn:active { opacity: 0.85; }
+        .btn-xs {
+            padding: 6px 8px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+            flex: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn:active:not(:disabled) { opacity: 0.85; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-success { background: var(--success); color: white; }
         .btn-secondary { background: #E2E8F0; color: var(--text-main); }
@@ -383,7 +395,13 @@
             border: 1px solid var(--border);
         }
 
-        .config-box h3 { margin-bottom: 12px; font-size: 1rem; }
+        .config-box h3 { margin-bottom: 10px; font-size: 1rem; }
+
+        .config-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
 
         .input-group {
             display: flex;
@@ -412,8 +430,6 @@
             flex-direction: column;
             gap: 8px;
             margin-top: 12px;
-            max-height: 420px;
-            overflow-y: auto;
         }
 
         .manage-item {
@@ -424,6 +440,16 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             background: #F8FAFC;
+        }
+
+        .manage-item.clickable {
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .manage-item.clickable:active {
+            background: #F1F5F9;
+            border-color: var(--primary);
         }
 
         .manage-item-icon {
@@ -439,7 +465,7 @@
         }
 
         .manage-item-name {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 600;
             white-space: nowrap;
             overflow: hidden;
@@ -453,8 +479,23 @@
 
         .manage-item-actions {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             flex-shrink: 0;
+            align-items: center;
+        }
+
+        .cat-drill-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .cat-drill-title {
+            font-size: 1rem;
+            font-weight: 700;
+            flex: 1;
         }
 
         /* Modal */
@@ -648,19 +689,30 @@
                 <input type="text" id="newItemIcon" placeholder="Emoji" value="🛒" style="max-width: 72px; text-align: center;">
             </div>
             <div class="input-group">
-                <input type="text" id="newItemCat" list="catSuggestions" placeholder="Categoria / Grupo" value="Despensa">
+                <select id="newItemCat"></select>
                 <button class="btn btn-primary" onclick="addItem()">+ Adicionar</button>
             </div>
         </div>
 
-        <div class="config-box">
-            <h3>Gerenciar Itens do Catálogo</h3>
-            <input type="text" id="configSearchInput" class="search-input" placeholder="Buscar item para editar ou remover..." oninput="renderManageList()">
-            <div class="manage-list" id="manageItemsContainer"></div>
+        <!-- Gerenciador em 2 níveis: Categorias -> Itens -->
+        <div class="config-box" id="configCategoriesBox">
+            <h3>Categorias e Itens</h3>
+            <p class="config-subtitle">Ordene, renomeie ou toque em uma categoria para editar os itens dela.</p>
+            <div class="input-group" style="margin-bottom: 12px;">
+                <input type="text" id="newCategoryName" placeholder="Nova categoria (ex: Congelados)">
+                <button class="btn btn-secondary btn-sm" onclick="addCategory()">+ Criar</button>
+            </div>
+            <div class="manage-list" id="manageCategoriesContainer"></div>
+        </div>
+
+        <div class="config-box" id="configCategoryItemsBox" style="display: none;">
+            <div class="cat-drill-header">
+                <button class="btn btn-secondary btn-sm" onclick="closeConfigCategory()">← Voltar</button>
+                <div class="cat-drill-title" id="configActiveCatTitle">Categoria</div>
+            </div>
+            <div class="manage-list" id="manageCategoryItemsContainer"></div>
         </div>
     </div>
-
-    <datalist id="catSuggestions"></datalist>
 
     <!-- Popup de Estoque / Carrinho -->
     <div class="modal-overlay" id="itemModal" onclick="handleModalOverlayClick(event, 'itemModal')">
@@ -702,7 +754,7 @@
 
             <div class="form-field">
                 <label>Grupo / Categoria</label>
-                <input type="text" id="editItemCat" list="catSuggestions" placeholder="Ex: Embalagens">
+                <select id="editItemCat"></select>
             </div>
 
             <div class="modal-actions">
@@ -729,6 +781,16 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+
+        const defaultCategories = [
+            "Carnes e Frios",
+            "Hortifruti",
+            "Despensa",
+            "Bebidas",
+            "Embalagens",
+            "Descartáveis",
+            "Limpeza"
+        ];
 
         const defaultItems = [
             // Carnes, Frios e Refrigerados
@@ -812,10 +874,12 @@
             { name: "Lavar panos de chão", cat: "Limpeza", icon: "🧹" }
         ];
 
+        let categories = [...defaultCategories];
         let items = [...defaultItems];
         let cart = [];
         let stock = {};
         let activeCategory = 'Todos';
+        let activeConfigCategory = null;
         let selectedItemName = null;
         let editingItemIndex = null;
 
@@ -823,6 +887,7 @@
         const STORAGE_CART_KEY = "crokbox_cart_local";
         const STORAGE_STOCK_KEY = "crokbox_stock_local";
         const STORAGE_CAT_KEY = "crokbox_catalog_local";
+        const STORAGE_CATS_KEY = "crokbox_categories_local";
 
         function setSyncStatus(text, state) {
             const badge = document.getElementById('syncStatus');
@@ -838,6 +903,14 @@
         function getStockValue(name) {
             const val = Number(stock[name]);
             return Number.isFinite(val) && val >= 0 ? val : 0;
+        }
+
+        function ensureCategoryListConsistency() {
+            const itemCats = [...new Set(items.map(i => i.cat))];
+            itemCats.forEach(c => {
+                if (c && !categories.includes(c)) categories.push(c);
+            });
+            if (categories.length === 0) categories = [...defaultCategories];
         }
 
         window.verifyPin = async function() {
@@ -908,6 +981,14 @@
             } catch (e) { stock = {}; }
 
             try {
+                const savedCats = localStorage.getItem(STORAGE_CATS_KEY);
+                if (savedCats) {
+                    const parsed = JSON.parse(savedCats);
+                    if (Array.isArray(parsed) && parsed.length > 0) categories = parsed;
+                }
+            } catch (e) {}
+
+            try {
                 const savedCat = localStorage.getItem(STORAGE_CAT_KEY);
                 if (savedCat) {
                     const parsed = JSON.parse(savedCat);
@@ -915,6 +996,7 @@
                 }
             } catch (e) {}
 
+            ensureCategoryListConsistency();
             refreshAllViews();
 
             onSnapshot(doc(db, "loja", "carrinho"), (docSnap) => {
@@ -944,9 +1026,17 @@
             });
 
             onSnapshot(doc(db, "loja", "catalogo"), (docSnap) => {
-                if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
-                    items = docSnap.data().items;
-                    localStorage.setItem(STORAGE_CAT_KEY, JSON.stringify(items));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        categories = data.categories;
+                        localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(categories));
+                    }
+                    if (Array.isArray(data.items)) {
+                        items = data.items;
+                        localStorage.setItem(STORAGE_CAT_KEY, JSON.stringify(items));
+                    }
+                    ensureCategoryListConsistency();
                     refreshAllViews();
                 }
             }, (err) => {
@@ -958,7 +1048,7 @@
             setupCategories();
             renderCatalog();
             renderCart();
-            renderManageList();
+            renderConfigManager();
             updateBadge();
         }
 
@@ -997,11 +1087,13 @@
         }
 
         async function saveCatalogToCloud() {
+            localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(categories));
             localStorage.setItem(STORAGE_CAT_KEY, JSON.stringify(items));
             refreshAllViews();
 
             try {
                 await setDoc(doc(db, "loja", "catalogo"), {
+                    categories: categories,
                     items: items,
                     updatedAt: Date.now()
                 });
@@ -1013,10 +1105,19 @@
             }
         }
 
-        function setupCategories() {
-            const uniqueCats = [...new Set(items.map(i => i.cat))];
-            const cats = ['Todos', ...uniqueCats];
+        function populateCategorySelect(selectId, selectedVal) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = categories.map(cat =>
+                `<option value="${cat.replace(/"/g, '&quot;')}">${cat}</option>`
+            ).join('');
+            if (selectedVal && categories.includes(selectedVal)) {
+                select.value = selectedVal;
+            }
+        }
 
+        function setupCategories() {
+            const cats = ['Todos', ...categories];
             if (!cats.includes(activeCategory)) activeCategory = 'Todos';
 
             const container = document.getElementById('categoryList');
@@ -1024,8 +1125,9 @@
                 <button class="cat-chip ${cat === activeCategory ? 'active' : ''}" onclick="filterCategory('${escapeAttr(cat)}')">${cat}</button>
             `).join('');
 
-            const datalist = document.getElementById('catSuggestions');
-            datalist.innerHTML = uniqueCats.map(cat => `<option value="${cat}">`).join('');
+            const newItemSelect = document.getElementById('newItemCat');
+            const prevNewVal = newItemSelect ? newItemSelect.value : null;
+            populateCategorySelect('newItemCat', prevNewVal || activeConfigCategory || categories[0]);
         }
 
         window.filterCategory = function(cat) {
@@ -1150,14 +1252,178 @@
             saveCartToCloud();
         };
 
-        // --- GERENCIAMENTO DE ITENS NA ABA CONFIG ---
+        // --- CONFIG: GERENCIAR CATEGORIAS E ITENS EM 2 NÍVEIS ---
+        function renderConfigManager() {
+            if (activeConfigCategory && !categories.includes(activeConfigCategory)) {
+                activeConfigCategory = null;
+            }
+
+            const catBox = document.getElementById('configCategoriesBox');
+            const itemsBox = document.getElementById('configCategoryItemsBox');
+
+            if (activeConfigCategory) {
+                catBox.style.display = 'none';
+                itemsBox.style.display = 'block';
+                document.getElementById('configActiveCatTitle').textContent = activeConfigCategory;
+                renderCategoryItemsList(activeConfigCategory);
+            } else {
+                catBox.style.display = 'block';
+                itemsBox.style.display = 'none';
+                renderCategoriesManageList();
+            }
+        }
+
+        function renderCategoriesManageList() {
+            const container = document.getElementById('manageCategoriesContainer');
+            if (!container) return;
+
+            container.innerHTML = categories.map((cat, idx) => {
+                const count = items.filter(i => i.cat === cat).length;
+                return `
+                    <div class="manage-item clickable" onclick="openConfigCategory('${escapeAttr(cat)}')">
+                        <div class="manage-item-info">
+                            <div class="manage-item-name">📁 ${cat}</div>
+                            <div class="manage-item-cat">${count} ${count === 1 ? 'item' : 'itens'}</div>
+                        </div>
+                        <div class="manage-item-actions" onclick="event.stopPropagation()">
+                            <button class="btn btn-secondary btn-xs" ${idx === 0 ? 'disabled' : ''} onclick="moveCategory(${idx}, -1)" title="Subir">▲</button>
+                            <button class="btn btn-secondary btn-xs" ${idx === categories.length - 1 ? 'disabled' : ''} onclick="moveCategory(${idx}, 1)" title="Descer">▼</button>
+                            <button class="btn btn-secondary btn-xs" onclick="renameCategory(${idx})" title="Renomear">✏️</button>
+                            <button class="btn btn-danger btn-xs" onclick="deleteCategory(${idx})" title="Remover">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCategoryItemsList(catName) {
+            const container = document.getElementById('manageCategoryItemsContainer');
+            if (!container) return;
+
+            const listWithIdx = items
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => item.cat === catName);
+
+            if (listWithIdx.length === 0) {
+                container.innerHTML = `<p style="text-align:center; padding:16px; color:#64748B; font-size:0.85rem;">Nenhum item nesta categoria.</p>`;
+                return;
+            }
+
+            container.innerHTML = listWithIdx.map(({ item, idx }) => `
+                <div class="manage-item">
+                    <div class="manage-item-icon">${item.icon}</div>
+                    <div class="manage-item-info">
+                        <div class="manage-item-name">${item.name}</div>
+                        <div class="manage-item-cat">Estoque: ${getStockValue(item.name)}</div>
+                    </div>
+                    <div class="manage-item-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="openEditModal(${idx})">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteItem(${idx})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openConfigCategory = function(catName) {
+            activeConfigCategory = catName;
+            renderConfigManager();
+        };
+
+        window.closeConfigCategory = function() {
+            activeConfigCategory = null;
+            renderConfigManager();
+        };
+
+        window.addCategory = async function() {
+            const input = document.getElementById('newCategoryName');
+            const name = input.value.trim();
+            if (!name) return;
+            if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+                alert("Essa categoria já existe.");
+                return;
+            }
+            categories.push(name);
+            input.value = '';
+            await saveCatalogToCloud();
+        };
+
+        window.moveCategory = async function(idx, delta) {
+            const newIdx = idx + delta;
+            if (newIdx < 0 || newIdx >= categories.length) return;
+            const temp = categories[idx];
+            categories[idx] = categories[newIdx];
+            categories[newIdx] = temp;
+            await saveCatalogToCloud();
+        };
+
+        window.renameCategory = async function(idx) {
+            const oldName = categories[idx];
+            const newName = prompt("Novo nome para a categoria:", oldName);
+            if (!newName) return;
+            const trimmed = newName.trim();
+            if (!trimmed || trimmed === oldName) return;
+            if (categories.some((c, i) => i !== idx && c.toLowerCase() === trimmed.toLowerCase())) {
+                alert("Já existe uma categoria com esse nome.");
+                return;
+            }
+
+            categories[idx] = trimmed;
+            items = items.map(item => item.cat === oldName ? { ...item, cat: trimmed } : item);
+            if (activeCategory === oldName) activeCategory = trimmed;
+            if (activeConfigCategory === oldName) activeConfigCategory = trimmed;
+
+            await saveCatalogToCloud();
+        };
+
+        window.deleteCategory = async function(idx) {
+            const catName = categories[idx];
+            const itemsInCat = items.filter(i => i.cat === catName);
+
+            if (categories.length <= 1) {
+                alert("Você precisa manter pelo menos uma categoria.");
+                return;
+            }
+
+            if (itemsInCat.length > 0) {
+                const ok = confirm(`A categoria "${catName}" possui ${itemsInCat.length} item(ns). Deseja remover a categoria e TODOS os itens dentro dela?\n\n(Se preferir manter os itens, clique em Cancelar e mova-os antes.)`);
+                if (!ok) return;
+
+                const removedNames = new Set(itemsInCat.map(i => i.name));
+                items = items.filter(i => i.cat !== catName);
+
+                const prevCartLen = cart.length;
+                cart = cart.filter(c => !removedNames.has(c.name));
+                if (cart.length !== prevCartLen) await saveCartToCloud();
+
+                let stockChanged = false;
+                removedNames.forEach(name => {
+                    if (Object.prototype.hasOwnProperty.call(stock, name)) {
+                        delete stock[name];
+                        stockChanged = true;
+                    }
+                });
+                if (stockChanged) await saveStockToCloud();
+            } else {
+                if (!confirm(`Remover a categoria "${catName}"?`)) return;
+            }
+
+            categories.splice(idx, 1);
+            if (activeCategory === catName) activeCategory = 'Todos';
+            if (activeConfigCategory === catName) activeConfigCategory = null;
+            await saveCatalogToCloud();
+        };
+
         window.addItem = async function() {
             const name = document.getElementById('newItemName').value.trim();
-            const cat = document.getElementById('newItemCat').value.trim() || "Despensa";
+            const cat = document.getElementById('newItemCat').value;
             const icon = document.getElementById('newItemIcon').value.trim() || "🛒";
 
             if (!name) {
                 alert("Digite o nome do item.");
+                return;
+            }
+            if (!cat) {
+                alert("Selecione uma categoria.");
                 return;
             }
             if (items.some(i => i.name.toLowerCase() === name.toLowerCase())) {
@@ -1171,38 +1437,6 @@
             alert("Item adicionado e salvo na nuvem!");
         };
 
-        window.renderManageList = function() {
-            const container = document.getElementById('manageItemsContainer');
-            if (!container) return;
-
-            const search = (document.getElementById('configSearchInput').value || '').toLowerCase();
-            const listWithIdx = items
-                .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) =>
-                    item.name.toLowerCase().includes(search) ||
-                    item.cat.toLowerCase().includes(search)
-                );
-
-            if (listWithIdx.length === 0) {
-                container.innerHTML = `<p style="text-align:center; padding:16px; color:#64748B; font-size:0.85rem;">Nenhum item encontrado.</p>`;
-                return;
-            }
-
-            container.innerHTML = listWithIdx.map(({ item, idx }) => `
-                <div class="manage-item">
-                    <div class="manage-item-icon">${item.icon}</div>
-                    <div class="manage-item-info">
-                        <div class="manage-item-name">${item.name}</div>
-                        <div class="manage-item-cat">${item.cat}</div>
-                    </div>
-                    <div class="manage-item-actions">
-                        <button class="btn btn-secondary btn-sm" onclick="openEditModal(${idx})">✏️</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteItem(${idx})">🗑️</button>
-                    </div>
-                </div>
-            `).join('');
-        };
-
         window.openEditModal = function(idx) {
             const item = items[idx];
             if (!item) return;
@@ -1210,7 +1444,7 @@
             editingItemIndex = idx;
             document.getElementById('editItemName').value = item.name;
             document.getElementById('editItemIcon').value = item.icon;
-            document.getElementById('editItemCat').value = item.cat;
+            populateCategorySelect('editItemCat', item.cat);
             document.getElementById('editItemModal').classList.add('active');
         };
 
@@ -1226,7 +1460,7 @@
 
             const newName = document.getElementById('editItemName').value.trim();
             const newIcon = document.getElementById('editItemIcon').value.trim() || "🛒";
-            const newCat = document.getElementById('editItemCat').value.trim() || "Despensa";
+            const newCat = document.getElementById('editItemCat').value;
 
             if (!newName) {
                 alert("O nome do item não pode ficar vazio.");
@@ -1241,7 +1475,6 @@
 
             items[editingItemIndex] = { name: newName, cat: newCat, icon: newIcon };
 
-            // Se renomeou, atualiza também no carrinho e no estoque para não perder os dados
             if (newName !== oldName) {
                 let cartChanged = false;
                 cart = cart.map(c => {
@@ -1332,7 +1565,7 @@
             });
 
             if (view === 'cart') renderCart();
-            if (view === 'config') renderManageList();
+            if (view === 'config') renderConfigManager();
         };
 
         window.addEventListener('DOMContentLoaded', () => {

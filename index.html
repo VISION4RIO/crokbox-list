@@ -217,7 +217,7 @@
         .card {
             background: var(--card-bg);
             border-radius: 16px;
-            padding: 16px 12px;
+            padding: 16px 10px 12px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -237,8 +237,8 @@
 
         .card-checkbox {
             position: absolute;
-            top: 10px;
-            right: 10px;
+            top: 8px;
+            right: 8px;
             width: 22px;
             height: 22px;
             border-radius: 50%;
@@ -261,8 +261,22 @@
             font-weight: bold;
         }
 
-        .item-img { font-size: 30px; margin-bottom: 8px; }
-        .item-name { font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
+        .item-img { font-size: 30px; margin-bottom: 6px; }
+        .item-name { font-size: 0.84rem; font-weight: 600; line-height: 1.25; margin-bottom: 8px; }
+
+        .stock-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 10px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .stock-pill.has-stock {
+            background: #ECFDF5;
+            color: #065F46;
+        }
 
         /* Views */
         .view-content {
@@ -295,6 +309,8 @@
 
         .btn:active { opacity: 0.85; }
         .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-secondary { background: #E2E8F0; color: var(--text-main); }
         .btn-danger { background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA; }
 
         .cart-list {
@@ -377,6 +393,100 @@
             border-radius: 8px;
             font-size: 0.9rem;
         }
+
+        /* Item Popup Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #F1F5F9;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-icon { font-size: 42px; margin-bottom: 6px; }
+        .modal-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+        .modal-cat { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 18px; }
+
+        .modal-stock-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .stock-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stock-step-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: #F8FAFC;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .stock-step-btn:active { background: #E2E8F0; }
+
+        .stock-input {
+            width: 90px;
+            height: 44px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .stock-input:focus { border-color: var(--primary); }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
@@ -450,6 +560,28 @@
                 <input type="text" id="newItemCat" placeholder="Categoria" value="Despensa">
                 <input type="text" id="newItemIcon" placeholder="Emoji" value="🛒">
                 <button class="btn btn-primary" onclick="addItem()">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup de Estoque / Carrinho -->
+    <div class="modal-overlay" id="itemModal" onclick="handleModalOverlayClick(event)">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeItemModal()">×</button>
+            <div class="modal-icon" id="modalIcon">📦</div>
+            <div class="modal-title" id="modalTitle">Item</div>
+            <div class="modal-cat" id="modalCat">Categoria</div>
+
+            <div class="modal-stock-label">Estoque atual</div>
+            <div class="stock-control">
+                <button class="stock-step-btn" onclick="stepModalStock(-1)">−</button>
+                <input type="number" id="modalStockInput" class="stock-input" min="0" inputmode="numeric" value="0">
+                <button class="stock-step-btn" onclick="stepModalStock(1)">+</button>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-success" onclick="saveModalStock()">💾 Salvar Estoque</button>
+                <button class="btn btn-primary" id="modalCartBtn" onclick="toggleCartFromModal()">🛒 Mandar para o Carrinho</button>
             </div>
         </div>
     </div>
@@ -533,15 +665,28 @@
 
         let items = [...defaultItems];
         let cart = [];
+        let stock = {};
         let activeCategory = 'Todos';
+        let selectedItemName = null;
+
         const STORAGE_PIN_KEY = "crokbox_pin_verified";
         const STORAGE_CART_KEY = "crokbox_cart_local";
+        const STORAGE_STOCK_KEY = "crokbox_stock_local";
 
         function setSyncStatus(text, state) {
             const badge = document.getElementById('syncStatus');
             const label = document.getElementById('syncText');
             badge.className = 'status-badge ' + (state || '');
             label.textContent = text;
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function getStockValue(name) {
+            const val = Number(stock[name]);
+            return Number.isFinite(val) && val >= 0 ? val : 0;
         }
 
         window.verifyPin = async function() {
@@ -601,13 +746,15 @@
         };
 
         function initApp() {
-            // Carrega o backup local imediatamente e já atualiza o número do carrinho
             try {
                 const savedCart = localStorage.getItem(STORAGE_CART_KEY);
                 if (savedCart) cart = JSON.parse(savedCart);
-            } catch (e) {
-                cart = [];
-            }
+            } catch (e) { cart = []; }
+
+            try {
+                const savedStock = localStorage.getItem(STORAGE_STOCK_KEY);
+                if (savedStock) stock = JSON.parse(savedStock);
+            } catch (e) { stock = {}; }
 
             setupCategories();
             renderCatalog();
@@ -625,9 +772,21 @@
                 renderCatalog();
                 renderCart();
                 updateBadge();
+                if (selectedItemName) refreshModalCartBtn();
             }, (err) => {
                 console.error("Erro Firestore carrinho:", err);
                 setSyncStatus("Erro na Nuvem (Offline)", "error");
+            });
+
+            // Tempo real do Estoque na nuvem
+            onSnapshot(doc(db, "loja", "estoque"), (docSnap) => {
+                if (docSnap.exists() && docSnap.data().values) {
+                    stock = docSnap.data().values;
+                    localStorage.setItem(STORAGE_STOCK_KEY, JSON.stringify(stock));
+                    renderCatalog();
+                }
+            }, (err) => {
+                console.error("Erro Firestore estoque:", err);
             });
 
             // Tempo real do Catálogo na nuvem
@@ -644,7 +803,6 @@
         }
 
         async function saveCartToCloud() {
-            // Atualiza localmente na hora para ficar fluido
             localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
             renderCatalog();
             renderCart();
@@ -662,11 +820,27 @@
             }
         }
 
+        async function saveStockToCloud() {
+            localStorage.setItem(STORAGE_STOCK_KEY, JSON.stringify(stock));
+            renderCatalog();
+
+            try {
+                await setDoc(doc(db, "loja", "estoque"), {
+                    values: stock,
+                    updatedAt: Date.now()
+                });
+                setSyncStatus("Sincronizado na Nuvem", "online");
+            } catch (e) {
+                console.error("Erro ao salvar estoque na nuvem:", e);
+                setSyncStatus("Erro ao salvar na Nuvem", "error");
+            }
+        }
+
         function setupCategories() {
             const cats = ['Todos', ...new Set(items.map(i => i.cat))];
             const container = document.getElementById('categoryList');
             container.innerHTML = cats.map(cat => `
-                <button class="cat-chip ${cat === activeCategory ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</button>
+                <button class="cat-chip ${cat === activeCategory ? 'active' : ''}" onclick="filterCategory('${escapeAttr(cat)}')">${cat}</button>
             `).join('');
         }
 
@@ -690,14 +864,78 @@
 
             container.innerHTML = filtered.map(item => {
                 const inCart = cart.some(c => c.name === item.name);
+                const qty = getStockValue(item.name);
                 return `
-                    <div class="card ${inCart ? 'in-cart' : ''}" onclick="toggleItem('${item.name.replace(/'/g, "\\'")}')">
+                    <div class="card ${inCart ? 'in-cart' : ''}" onclick="openItemModal('${escapeAttr(item.name)}')">
                         <div class="card-checkbox"></div>
                         <span class="item-img">${item.icon}</span>
                         <span class="item-name">${item.name}</span>
+                        <span class="stock-pill ${qty > 0 ? 'has-stock' : ''}">Estoque: ${qty}</span>
                     </div>
                 `;
             }).join('');
+        };
+
+        // --- POPUP DE ESTOQUE / CARRINHO ---
+        window.openItemModal = function(name) {
+            const item = items.find(i => i.name === name);
+            if (!item) return;
+
+            selectedItemName = name;
+            document.getElementById('modalIcon').textContent = item.icon;
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalCat').textContent = item.cat;
+            document.getElementById('modalStockInput').value = getStockValue(name);
+            refreshModalCartBtn();
+            document.getElementById('itemModal').classList.add('active');
+        };
+
+        window.closeItemModal = function() {
+            selectedItemName = null;
+            document.getElementById('itemModal').classList.remove('active');
+        };
+
+        window.handleModalOverlayClick = function(event) {
+            if (event.target.id === 'itemModal') {
+                closeItemModal();
+            }
+        };
+
+        window.stepModalStock = function(delta) {
+            const input = document.getElementById('modalStockInput');
+            const current = parseInt(input.value, 10) || 0;
+            input.value = Math.max(0, current + delta);
+        };
+
+        window.saveModalStock = async function() {
+            if (!selectedItemName) return;
+            const val = Math.max(0, parseInt(document.getElementById('modalStockInput').value, 10) || 0);
+            stock[selectedItemName] = val;
+            await saveStockToCloud();
+            closeItemModal();
+        };
+
+        function refreshModalCartBtn() {
+            const btn = document.getElementById('modalCartBtn');
+            const inCart = cart.some(c => c.name === selectedItemName);
+            if (inCart) {
+                btn.className = 'btn btn-danger';
+                btn.textContent = '🗑️ Remover do Carrinho';
+            } else {
+                btn.className = 'btn btn-primary';
+                btn.textContent = '🛒 Mandar para o Carrinho';
+            }
+        }
+
+        window.toggleCartFromModal = async function() {
+            if (!selectedItemName) return;
+            const val = Math.max(0, parseInt(document.getElementById('modalStockInput').value, 10) || 0);
+            if (val !== getStockValue(selectedItemName)) {
+                stock[selectedItemName] = val;
+                saveStockToCloud();
+            }
+            window.toggleItem(selectedItemName);
+            closeItemModal();
         };
 
         window.toggleItem = function(name) {
@@ -756,7 +994,7 @@
             }
 
             container.innerHTML = cart.map(item => `
-                <div class="cart-item ${item.done ? 'done' : ''}" onclick="toggleDone('${item.name.replace(/'/g, "\\'")}')">
+                <div class="cart-item ${item.done ? 'done' : ''}" onclick="toggleDone('${escapeAttr(item.name)}')">
                     <div class="cart-check"></div>
                     <strong class="cart-item-title">${item.name}</strong>
                 </div>

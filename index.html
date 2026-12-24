@@ -604,64 +604,88 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        const defaultItems = [
+                const defaultItems = [
+            // Carnes, Frios e Refrigerados
             { name: "Peito de frango", cat: "Carnes e Frios", icon: "🍗" },
-            { name: "Cebola caramelizada", cat: "Carnes e Frios", icon: "🧅" },
-            { name: "Temperos feira", cat: "Carnes e Frios", icon: "🌿" },
-            { name: "Maionese caseira", cat: "Carnes e Frios", icon: "🍯" },
             { name: "Bacon cubo sabor mineiro", cat: "Carnes e Frios", icon: "🥓" },
             { name: "Bacon fatia sabor mineiro", cat: "Carnes e Frios", icon: "🥓" },
             { name: "Linguiça calabresa", cat: "Carnes e Frios", icon: "🌭" },
             { name: "Batata frita", cat: "Carnes e Frios", icon: "🍟" },
             { name: "Anéis de cebola", cat: "Carnes e Frios", icon: "🧅" },
-            { name: "Óleo soja", cat: "Despensa", icon: "🫗" },
-            { name: "Óleo algodão", cat: "Despensa", icon: "🫗" },
-            { name: "Chedar bisnaga Santa Maria", cat: "Despensa", icon: "🧀" },
-            { name: "Ambalagens caixa", cat: "Embalagens", icon: "📦" },
-            { name: "Trigo", cat: "Despensa", icon: "🌾" },
-            { name: "Sal", cat: "Despensa", icon: "🧂" },
-            { name: "Farinha panko", cat: "Despensa", icon: "🌾" },
+            { name: "Alho acém moído", cat: "Carnes e Frios", icon: "🥩" },
+            { name: "Acém cubos", cat: "Carnes e Frios", icon: "🥩" },
             { name: "Queijo interfolhado", cat: "Carnes e Frios", icon: "🧀" },
             { name: "Queijo coalho", cat: "Carnes e Frios", icon: "🧀" },
             { name: "Queijo interfolhado cheddar", cat: "Carnes e Frios", icon: "🧀" },
-            { name: "Pão Max", cat: "Despensa", icon: "🍞" },
+            { name: "Requeijão cremoso", cat: "Carnes e Frios", icon: "🧀" },
+            { name: "Margarina", cat: "Carnes e Frios", icon: "🧈" },
+
+            // Hortifruti
             { name: "Abacaxi", cat: "Hortifruti", icon: "🍍" },
-            { name: "Geleia de pimenta", cat: "Despensa", icon: "🌶️" },
+            { name: "Limão", cat: "Hortifruti", icon: "🍋" },
+            { name: "Alface", cat: "Hortifruti", icon: "🥬" },
+            { name: "Tomate", cat: "Hortifruti", icon: "🍅" },
             { name: "Salsinha", cat: "Hortifruti", icon: "🌿" },
+            { name: "Cebolinha", cat: "Hortifruti", icon: "🌿" },
+            { name: "Pimenta biquinho", cat: "Hortifruti", icon: "🌶️" },
+            { name: "Temperos feira", cat: "Hortifruti", icon: "🌿" },
+
+            // Despensa
+            { name: "Cebola caramelizada", cat: "Despensa", icon: "🧅" },
+            { name: "Maionese caseira", cat: "Despensa", icon: "🍯" },
+            { name: "Óleo soja", cat: "Despensa", icon: "🫗" },
+            { name: "Óleo algodão", cat: "Despensa", icon: "🫗" },
+            { name: "Chedar bisnaga Santa Maria", cat: "Despensa", icon: "🧀" },
+            { name: "Trigo", cat: "Despensa", icon: "🌾" },
+            { name: "Sal", cat: "Despensa", icon: "🧂" },
+            { name: "Farinha panko", cat: "Despensa", icon: "🌾" },
+            { name: "Pão Max", cat: "Despensa", icon: "🍞" },
+            { name: "Geleia de pimenta", cat: "Despensa", icon: "🌶️" },
             { name: "Ovos", cat: "Despensa", icon: "🥚" },
             { name: "Leite", cat: "Despensa", icon: "🥛" },
-            { name: "Alho acém moído", cat: "Carnes e Frios", icon: "🥩" },
-            { name: "Acém cubos", cat: "Carnes e Frios", icon: "🥩" },
             { name: "Salgadinho", cat: "Despensa", icon: "🍿" },
+            { name: "Banana chips", cat: "Despensa", icon: "🍌" },
+            { name: "Barbecue", cat: "Despensa", icon: "🥫" },
+            { name: "Ketchup predilecta", cat: "Despensa", icon: "🍅" },
+            { name: "Picles", cat: "Despensa", icon: "🥒" },
+
+            // Bebidas
+            { name: "Refrigerantes", cat: "Bebidas", icon: "🥤" },
+
+            // Embalagens (tudo relacionado a embalar o pedido)
+            { name: "Embalagens caixa", cat: "Embalagens", icon: "📦" },
+            { name: "Caixinha de batata kraft", cat: "Embalagens", icon: "🍟" },
+            { name: "Papel acoplado normal", cat: "Embalagens", icon: "📄" },
+            { name: "Papel laminado", cat: "Embalagens", icon: "🧻" },
+            { name: "Sacola recepção", cat: "Embalagens", icon: "🛍️" },
+            { name: "Sacola mercado", cat: "Embalagens", icon: "🛍️" },
+            { name: "Sacolinha chup chup", cat: "Embalagens", icon: "🛍️" },
+            { name: "Pote maionese", cat: "Embalagens", icon: "🫙" },
+            { name: "Lacre de segurança", cat: "Embalagens", icon: "🏷️" },
+
+            // Descartáveis e Escritório/Operação
+            { name: "Garfinho", cat: "Descartáveis", icon: "🍴" },
+            { name: "Copo descartável", cat: "Descartáveis", icon: "🥤" },
+            { name: "Guardanapo", cat: "Descartáveis", icon: "🧻" },
+            { name: "Papel toalha", cat: "Descartáveis", icon: "🧻" },
+            { name: "Touca", cat: "Descartáveis", icon: "🧢" },
+            { name: "Luvas", cat: "Descartáveis", icon: "🧤" },
+            { name: "Bobina impressora", cat: "Descartáveis", icon: "🖨️" },
+            { name: "Fita durex", cat: "Descartáveis", icon: "🎞️" },
+            { name: "Canetas recepção", cat: "Descartáveis", icon: "🖊️" },
+            { name: "Grampo para grampeador", cat: "Descartáveis", icon: "📎" },
+            { name: "Saco lixo", cat: "Descartáveis", icon: "🗑️" },
+
+            // Limpeza
             { name: "Álcool", cat: "Limpeza", icon: "🧴" },
             { name: "Desinfetante", cat: "Limpeza", icon: "🧼" },
             { name: "Cloro", cat: "Limpeza", icon: "🧴" },
             { name: "Detergente", cat: "Limpeza", icon: "🫧" },
             { name: "Cheirinho para loja", cat: "Limpeza", icon: "🌸" },
-            { name: "refrigerantes", cat: "Bebidas", icon: "🥤" },
-            { name: "Barbecue", cat: "Despensa", icon: "🥫" },
-            { name: "Ketchup predilecta", cat: "Despensa", icon: "🍅" },
-            { name: "Requeijão cremoso", cat: "Despensa", icon: "🧀" },
-            { name: "Touca", cat: "Descartáveis", icon: "🧢" },
-            { name: "Sacola recepção", cat: "Descartáveis", icon: "🛍️" },
-            { name: "Sacola mercado", cat: "Descartáveis", icon: "🛍️" },
-            { name: "Bobina impressora", cat: "Descartáveis", icon: "🖨️" },
-            { name: "INCETICIDA", cat: "Limpeza", icon: "🪰" },
-            { name: "Lavar panos de chão", cat: "Limpeza", icon: "🧹" },
-            { name: "Alface", cat: "Hortifruti", icon: "🥬" },
-            { name: "Tomate", cat: "Hortifruti", icon: "🍅" },
-            { name: "Cebolinha", cat: "Hortifruti", icon: "🌿" },
-            { name: "Pimenta biquinho", cat: "Hortifruti", icon: "🌶️" },
-            { name: "Picles", cat: "Despensa", icon: "🥒" },
-            { name: "Pote maionese", cat: "Descartáveis", icon: "🫙" },
-            { name: "Fita durex", cat: "Descartáveis", icon: "🎞️" },
-            { name: "Canetas recepção", cat: "Descartáveis", icon: "🖊️" },
-            { name: "Grampo para grampeador", cat: "Descartáveis", icon: "📎" },
-            { name: "Luvas", cat: "Descartáveis", icon: "🧤" },
-            { name: "Lacre de segurança", cat: "Descartáveis", icon: "🏷️" },
-            { name: "Papel laminado", cat: "Descartáveis", icon: "🧻" },
-            { name: "Saco lixo", cat: "Descartáveis", icon: "🗑️" }
+            { name: "Inseticida", cat: "Limpeza", icon: "🪰" },
+            { name: "Lavar panos de chão", cat: "Limpeza", icon: "🧹" }
         ];
+
 
         let items = [...defaultItems];
         let cart = [];
